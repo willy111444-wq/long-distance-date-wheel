@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Long Distance Date Wheel ❤️</title>
 
 <style>
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
     font-family:Arial, Helvetica, sans-serif;
@@ -15,13 +19,24 @@ body{
     align-items:center;
     min-height:100vh;
     color:white;
+    padding:20px;
 }
 
 .container{
     text-align:center;
+    width:100%;
+    max-width:700px;
+}
+
+.arrow{
+    font-size:48px;
+    margin-bottom:-10px;
 }
 
 canvas{
+    width:min(90vw,600px);
+    height:auto;
+    aspect-ratio:1;
     background:white;
     border-radius:50%;
     box-shadow:0 10px 30px rgba(0,0,0,.3);
@@ -47,12 +62,24 @@ button:hover{
     margin-top:25px;
     font-size:28px;
     font-weight:bold;
-    min-height:40px;
+    min-height:50px;
 }
 
-.arrow{
-    font-size:50px;
-    margin-bottom:-10px;
+@media (max-width:600px){
+
+    .arrow{
+        font-size:38px;
+    }
+
+    button{
+        width:90%;
+        font-size:18px;
+    }
+
+    #result{
+        font-size:22px;
+    }
+
 }
 </style>
 </head>
@@ -63,7 +90,7 @@ button:hover{
 
 <div class="arrow">⬇️</div>
 
-<canvas id="wheel" width="600" height="600"></canvas>
+<canvas id="wheel"></canvas>
 
 <br>
 
@@ -99,36 +126,35 @@ const ideas = [
 ];
 
 const colors = [
-"#FF6384",
-"#36A2EB",
-"#FFCE56",
-"#4BC0C0",
-"#9966FF",
-"#FF9F40",
-"#2ECC71",
-"#F06292",
-"#00ACC1",
-"#AB47BC",
-"#EF5350",
-"#26A69A",
-"#5C6BC0",
-"#FFA726",
-"#66BB6A",
-"#EC407A",
-"#29B6F6",
-"#9CCC65",
-"#8D6E63",
-"#FF7043"
+"#FF6384","#36A2EB","#FFCE56","#4BC0C0","#9966FF",
+"#FF9F40","#2ECC71","#F06292","#00ACC1","#AB47BC",
+"#EF5350","#26A69A","#5C6BC0","#FFA726","#66BB6A",
+"#EC407A","#29B6F6","#9CCC65","#8D6E63","#FF7043"
 ];
 
 const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
 
-const radius = canvas.width / 2;
-const arc = (2 * Math.PI) / ideas.length;
+let radius;
+let arc;
 
 let rotation = 0;
 let spinning = false;
+
+function resizeCanvas(){
+
+    const size = Math.min(window.innerWidth * 0.9, 600);
+
+    canvas.width = size;
+    canvas.height = size;
+
+    radius = size / 2;
+    arc = (2 * Math.PI) / ideas.length;
+
+    drawWheel();
+}
+
+window.addEventListener("resize", resizeCanvas);
 
 function drawWheel(){
 
@@ -152,18 +178,22 @@ function drawWheel(){
         ctx.rotate(angle+arc/2);
 
         ctx.fillStyle="white";
-        ctx.font="bold 13px Arial";
+
+        const fontSize = radius < 220 ? 10 : 13;
+
+        ctx.font=`bold ${fontSize}px Arial`;
         ctx.textAlign="right";
 
         wrapText(
             ideas[i],
             radius-20,
             5,
-            105,
-            15
+            radius*0.35,
+            fontSize+2
         );
 
         ctx.restore();
+
     }
 
     ctx.restore();
@@ -173,7 +203,6 @@ function drawWheel(){
 function wrapText(text,x,y,maxWidth,lineHeight){
 
     const words=text.split(" ");
-
     let line="";
     let yy=y;
 
@@ -184,6 +213,7 @@ function wrapText(text,x,y,maxWidth,lineHeight){
         if(ctx.measureText(test).width>maxWidth && n>0){
 
             ctx.fillText(line,x,yy);
+
             line=words[n]+" ";
             yy+=lineHeight;
 
@@ -199,7 +229,7 @@ function wrapText(text,x,y,maxWidth,lineHeight){
 
 }
 
-drawWheel();
+resizeCanvas();
 
 function spin(){
 
@@ -212,14 +242,10 @@ function spin(){
     const extraSpins=5+Math.random()*3;
     const finalAngle=Math.random()*360;
 
-    const target=
-        rotation+
-        (extraSpins*360+finalAngle)*(Math.PI/180);
+    const target=rotation+(extraSpins*360+finalAngle)*(Math.PI/180);
 
     const duration=5000;
-
     const start=performance.now();
-
     const initial=rotation;
 
     function animate(now){
@@ -229,9 +255,7 @@ function spin(){
 
         const ease=1-Math.pow(1-progress,4);
 
-        rotation=
-            initial+
-            (target-initial)*ease;
+        rotation=initial+(target-initial)*ease;
 
         drawWheel();
 
@@ -243,16 +267,13 @@ function spin(){
 
             rotation%=2*Math.PI;
 
-            const pointer=
-                (3*Math.PI/2-rotation+2*Math.PI)%
-                (2*Math.PI);
+            const pointer=(3*Math.PI/2-rotation+2*Math.PI)%(2*Math.PI);
 
-            const index=
-                Math.floor(pointer/arc)%ideas.length;
+            const index=Math.floor(pointer/arc)%ideas.length;
 
             document.getElementById("result").innerHTML=
-            "💕 Your Next Date Night:<br><br><span style='font-size:34px'>"
-            + ideas[index] +
+            "💕 Your Next Date Night:<br><br><span style='font-size:1.3em'>" +
+            ideas[index] +
             "</span>";
 
             spinning=false;
