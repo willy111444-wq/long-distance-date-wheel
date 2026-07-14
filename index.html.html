@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Long Distance Date Wheel ❤️</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#ff758c,#ff7eb3);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    color:white;
+}
+
+.container{
+    text-align:center;
+}
+
+canvas{
+    background:white;
+    border-radius:50%;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+button{
+    margin-top:25px;
+    padding:15px 35px;
+    font-size:20px;
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    background:#ff4d6d;
+    color:white;
+    transition:.2s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+#result{
+    margin-top:25px;
+    font-size:28px;
+    font-weight:bold;
+    min-height:40px;
+}
+
+.arrow{
+    font-size:50px;
+    margin-bottom:-10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="arrow">⬇️</div>
+
+<canvas id="wheel" width="600" height="600"></canvas>
+
+<br>
+
+<button onclick="spin()">🎡 Spin the Wheel</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const ideas = [
+"❤️ Deep Questions Night",
+"🍿 Movie & Snack Date",
+"🍣 Order Each Other Dinner",
+"🎮 Play a Co-op Game",
+"☕ Coffee & Catch-Up",
+"🎧 Listen to Music Together",
+"🧩 Online Escape Room",
+"🧹 Clean Your Rooms Together",
+"🧠 Couples Trivia",
+"💪 Workout Together",
+"🏡 Design Your Future Home",
+"🗺️ Plan Future Trips",
+"📚 Read a Book Together",
+"🎨 Draw Together",
+"👩‍🍳 Cook Together",
+"🍪 Bake the Same Dessert",
+"🛒 $20 Surprise Shopping Challenge",
+"🎲 Truth or Dare",
+"🌍 Explore a City on Google Maps",
+"💖 Spin Again (Wildcard Date)"
+];
+
+const colors = [
+"#FF6384",
+"#36A2EB",
+"#FFCE56",
+"#4BC0C0",
+"#9966FF",
+"#FF9F40",
+"#2ECC71",
+"#F06292",
+"#00ACC1",
+"#AB47BC",
+"#EF5350",
+"#26A69A",
+"#5C6BC0",
+"#FFA726",
+"#66BB6A",
+"#EC407A",
+"#29B6F6",
+"#9CCC65",
+"#8D6E63",
+"#FF7043"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const radius = canvas.width / 2;
+const arc = (2 * Math.PI) / ideas.length;
+
+let rotation = 0;
+let spinning = false;
+
+function drawWheel(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.save();
+    ctx.translate(radius,radius);
+    ctx.rotate(rotation);
+
+    for(let i=0;i<ideas.length;i++){
+
+        const angle=i*arc;
+
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.arc(0,0,radius,angle,angle+arc);
+        ctx.fillStyle=colors[i%colors.length];
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(angle+arc/2);
+
+        ctx.fillStyle="white";
+        ctx.font="bold 13px Arial";
+        ctx.textAlign="right";
+
+        wrapText(
+            ideas[i],
+            radius-20,
+            5,
+            105,
+            15
+        );
+
+        ctx.restore();
+    }
+
+    ctx.restore();
+
+}
+
+function wrapText(text,x,y,maxWidth,lineHeight){
+
+    const words=text.split(" ");
+
+    let line="";
+    let yy=y;
+
+    for(let n=0;n<words.length;n++){
+
+        const test=line+words[n]+" ";
+
+        if(ctx.measureText(test).width>maxWidth && n>0){
+
+            ctx.fillText(line,x,yy);
+            line=words[n]+" ";
+            yy+=lineHeight;
+
+        }else{
+
+            line=test;
+
+        }
+
+    }
+
+    ctx.fillText(line,x,yy);
+
+}
+
+drawWheel();
+
+function spin(){
+
+    if(spinning) return;
+
+    spinning=true;
+
+    document.getElementById("result").textContent="";
+
+    const extraSpins=5+Math.random()*3;
+    const finalAngle=Math.random()*360;
+
+    const target=
+        rotation+
+        (extraSpins*360+finalAngle)*(Math.PI/180);
+
+    const duration=5000;
+
+    const start=performance.now();
+
+    const initial=rotation;
+
+    function animate(now){
+
+        const elapsed=now-start;
+        const progress=Math.min(elapsed/duration,1);
+
+        const ease=1-Math.pow(1-progress,4);
+
+        rotation=
+            initial+
+            (target-initial)*ease;
+
+        drawWheel();
+
+        if(progress<1){
+
+            requestAnimationFrame(animate);
+
+        }else{
+
+            rotation%=2*Math.PI;
+
+            const pointer=
+                (3*Math.PI/2-rotation+2*Math.PI)%
+                (2*Math.PI);
+
+            const index=
+                Math.floor(pointer/arc)%ideas.length;
+
+            document.getElementById("result").innerHTML=
+            "💕 Your Next Date Night:<br><br><span style='font-size:34px'>"
+            + ideas[index] +
+            "</span>";
+
+            spinning=false;
+
+        }
+
+    }
+
+    requestAnimationFrame(animate);
+
+}
+
+</script>
+
+</body>
+</html>
